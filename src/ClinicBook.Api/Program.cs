@@ -1,6 +1,7 @@
 using ClinicBook.Api;
 using ClinicBook.Application.Abstractions;
 using ClinicBook.Application.Doctors;
+using ClinicBook.Application.Patients;
 using ClinicBook.Infrastructure;
 using ClinicBook.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -15,6 +16,8 @@ builder.Services.AddDbContext<ClinicBookDbContext>(options =>
 
 builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
 builder.Services.AddScoped<DoctorService>();
+builder.Services.AddScoped<IPatientRepository, PatientRepository>();
+builder.Services.AddScoped<PatientService>();
 
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
