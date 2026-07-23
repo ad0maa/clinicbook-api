@@ -20,8 +20,10 @@ understanding the framework, not for polish.
 
 ## Stack
 
-- .NET 8 (SDK 8.0.302 installed), ASP.NET Core Web API with controllers
-  (the enterprise norm, rather than minimal APIs)
+- .NET 10 (current LTS) — the SDK is not yet installed (only 8.0.302 is
+  present), so installing it is the first implementation step
+- ASP.NET Core Web API with controllers (the enterprise norm, rather than
+  minimal APIs)
 - EF Core with Npgsql against local Postgres
 - xUnit for tests; Testcontainers for integration tests
 - Swagger UI is the "frontend" — no client app
