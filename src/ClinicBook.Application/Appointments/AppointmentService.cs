@@ -57,6 +57,27 @@ public class AppointmentService(
         return ToResponse(appointment);
     }
 
+    public async Task<AppointmentResponse> CancelAsync(Guid id, CancellationToken ct = default)
+    {
+        var appointment = await appointments.GetByIdAsync(id, ct)
+            ?? throw new NotFoundException($"Appointment {id} not found.");
+
+        if (appointment.Status != AppointmentStatus.Booked)
+            throw new RuleViolationException("Only booked appointments can be cancelled.");
+        if (appointment.StartTime - clock.Now < TimeSpan.FromHours(24))
+            throw new RuleViolationException("Appointments can only be cancelled at least 24 hours before they start.");
+
+        appointment.Status = AppointmentStatus.Cancelled;
+        await appointments.UpdateAsync(appointment, ct);
+        return ToResponse(appointment);
+    }
+
+    public async Task<List<AppointmentResponse>> GetByDoctorAsync(Guid doctorId, CancellationToken ct = default) =>
+        (await appointments.GetByDoctorAsync(doctorId, ct)).Select(ToResponse).ToList();
+
+    public async Task<List<AppointmentResponse>> GetByPatientAsync(Guid patientId, CancellationToken ct = default) =>
+        (await appointments.GetByPatientAsync(patientId, ct)).Select(ToResponse).ToList();
+
     internal static AppointmentResponse ToResponse(Appointment a) => new(
         a.Id, a.DoctorId, a.PatientId, a.StartTime, a.EndTime, a.Status.ToString(), a.Reason);
 }

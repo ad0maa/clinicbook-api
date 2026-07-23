@@ -1,3 +1,4 @@
+using ClinicBook.Application.Appointments;
 using ClinicBook.Application.Patients;
 using Microsoft.AspNetCore.Mvc;
 
@@ -5,7 +6,7 @@ namespace ClinicBook.Api.Controllers;
 
 [ApiController]
 [Route("api/patients")]
-public class PatientsController(PatientService service) : ControllerBase
+public class PatientsController(PatientService service, AppointmentService appointmentService) : ControllerBase
 {
     [HttpGet]
     public Task<List<PatientResponse>> GetAll(CancellationToken ct) => service.GetAllAsync(ct);
@@ -30,4 +31,8 @@ public class PatientsController(PatientService service) : ControllerBase
         await service.DeleteAsync(id, ct);
         return NoContent();
     }
+
+    [HttpGet("{id:guid}/appointments")]
+    public Task<List<AppointmentResponse>> GetAppointments(Guid id, CancellationToken ct) =>
+        appointmentService.GetByPatientAsync(id, ct);
 }

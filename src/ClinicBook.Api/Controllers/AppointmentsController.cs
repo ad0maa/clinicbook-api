@@ -13,4 +13,7 @@ public class AppointmentsController(AppointmentService service) : ControllerBase
         var appointment = await service.BookAsync(request, ct);
         return Created($"/api/appointments/{appointment.Id}", appointment);
     }
+
+    [HttpPost("{id:guid}/cancel")]
+    public Task<AppointmentResponse> Cancel(Guid id, CancellationToken ct) => service.CancelAsync(id, ct);
 }
