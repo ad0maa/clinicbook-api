@@ -8,7 +8,8 @@ public class AppointmentService(
     IPatientRepository patients,
     IAppointmentRepository appointments,
     IUnitOfWork unitOfWork,
-    IClock clock)
+    IClock clock,
+    ICurrentUser currentUser)
 {
     public async Task<AppointmentResponse> BookAsync(BookAppointmentRequest request, CancellationToken ct = default)
     {
@@ -16,6 +17,9 @@ public class AppointmentService(
             ?? throw new NotFoundException($"Doctor {request.DoctorId} not found.");
         var patient = await patients.GetByIdAsync(request.PatientId, ct)
             ?? throw new NotFoundException($"Patient {request.PatientId} not found.");
+
+        if (!currentUser.IsAdmin && currentUser.PatientId != request.PatientId)
+            throw new ForbiddenException("You can only book appointments for yourself.");
 
         if (request.StartTime <= clock.Now)
             throw new RuleViolationException("Appointments cannot be booked in the past.");
@@ -62,6 +66,9 @@ public class AppointmentService(
         var appointment = await appointments.GetByIdAsync(id, ct)
             ?? throw new NotFoundException($"Appointment {id} not found.");
 
+        if (!currentUser.IsAdmin && currentUser.PatientId != appointment.PatientId)
+            throw new ForbiddenException("You can only cancel your own appointments.");
+
         if (appointment.Status != AppointmentStatus.Booked)
             throw new RuleViolationException("Only booked appointments can be cancelled.");
         if (appointment.StartTime - clock.Now < TimeSpan.FromHours(24))
@@ -75,8 +82,12 @@ public class AppointmentService(
     public async Task<List<AppointmentResponse>> GetByDoctorAsync(Guid doctorId, CancellationToken ct = default) =>
         (await appointments.GetByDoctorAsync(doctorId, ct)).Select(ToResponse).ToList();
 
-    public async Task<List<AppointmentResponse>> GetByPatientAsync(Guid patientId, CancellationToken ct = default) =>
-        (await appointments.GetByPatientAsync(patientId, ct)).Select(ToResponse).ToList();
+    public async Task<List<AppointmentResponse>> GetByPatientAsync(Guid patientId, CancellationToken ct = default)
+    {
+        if (!currentUser.IsAdmin && currentUser.PatientId != patientId)
+            throw new ForbiddenException("You can only view your own appointments.");
+        return (await appointments.GetByPatientAsync(patientId, ct)).Select(ToResponse).ToList();
+    }
 
     internal static AppointmentResponse ToResponse(Appointment a) => new(
         a.Id, a.DoctorId, a.PatientId, a.StartTime, a.EndTime, a.Status.ToString(), a.Reason);

@@ -19,7 +19,9 @@ public class AppointmentCancellationTests
             Substitute.For<IPatientRepository>(),
             _appointments,
             new AppointmentServiceTests.ImmediateUnitOfWork(),
-            new AppointmentServiceTests.FixedClock(Now));
+            new AppointmentServiceTests.FixedClock(Now),
+            // Runs as admin: these tests exercise the cancellation rules, not authorization
+            new OwnershipTests.FakeCurrentUser { IsAdmin = true });
 
     private Appointment Booked(DateTime start)
     {

@@ -11,7 +11,8 @@ public class PatientServiceTests
     private readonly IPatientRepository _repo = Substitute.For<IPatientRepository>();
     private readonly PatientService _service;
 
-    public PatientServiceTests() => _service = new PatientService(_repo);
+    public PatientServiceTests() =>
+        _service = new PatientService(_repo, new OwnershipTests.FakeCurrentUser { IsAdmin = true });
 
     private static CreatePatientRequest ValidRequest() => new()
     {
