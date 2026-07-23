@@ -1,0 +1,6 @@
+@ClinicBook.Api_HostAddress = http://localhost:5247
+
+GET {{ClinicBook.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
