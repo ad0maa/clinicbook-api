@@ -17,8 +17,14 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     public async Task InitializeAsync()
     {
         await _postgres.StartAsync();
-        using var scope = Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<ClinicBookDbContext>().Database.MigrateAsync();
+
+        // Migrate before the host is built: startup seeding needs the Identity tables to exist,
+        // and touching Services would build (and start) the host first.
+        var options = new DbContextOptionsBuilder<ClinicBookDbContext>()
+            .UseNpgsql(_postgres.GetConnectionString())
+            .Options;
+        await using var db = new ClinicBookDbContext(options);
+        await db.Database.MigrateAsync();
     }
 
     public new async Task DisposeAsync()

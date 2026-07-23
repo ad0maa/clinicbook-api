@@ -1,9 +1,12 @@
 using ClinicBook.Domain;
+using ClinicBook.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicBook.Infrastructure;
 
-public class ClinicBookDbContext(DbContextOptions<ClinicBookDbContext> options) : DbContext(options)
+public class ClinicBookDbContext(DbContextOptions<ClinicBookDbContext> options)
+    : IdentityDbContext<ApplicationUser>(options)
 {
     public DbSet<Doctor> Doctors => Set<Doctor>();
     public DbSet<Patient> Patients => Set<Patient>();
@@ -11,6 +14,9 @@ public class ClinicBookDbContext(DbContextOptions<ClinicBookDbContext> options) 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Identity's own configuration must run first
+        base.OnModelCreating(modelBuilder);
+
         modelBuilder.Entity<Doctor>(b =>
         {
             b.Property(d => d.Name).HasMaxLength(100);
@@ -24,6 +30,8 @@ public class ClinicBookDbContext(DbContextOptions<ClinicBookDbContext> options) 
             b.Property(p => p.Name).HasMaxLength(100);
             b.Property(p => p.Email).HasMaxLength(320);
             b.HasIndex(p => p.Email).IsUnique();
+            b.Property(p => p.UserId).HasMaxLength(450);
+            b.HasIndex(p => p.UserId).IsUnique().HasFilter("\"UserId\" IS NOT NULL");
         });
 
         modelBuilder.Entity<Appointment>(b =>
