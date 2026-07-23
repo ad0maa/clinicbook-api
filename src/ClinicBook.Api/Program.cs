@@ -9,6 +9,7 @@ using ClinicBook.Infrastructure;
 using ClinicBook.Infrastructure.Identity;
 using ClinicBook.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -48,7 +49,11 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
         ClockSkew = TimeSpan.Zero,
     });
-builder.Services.AddAuthorization();
+// Locked by default: every endpoint requires authentication unless it opts out with [AllowAnonymous]
+builder.Services.AddAuthorization(options =>
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build());
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
