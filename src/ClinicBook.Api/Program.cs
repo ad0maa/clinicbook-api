@@ -1,5 +1,6 @@
 using ClinicBook.Api;
 using ClinicBook.Application.Abstractions;
+using ClinicBook.Application.Appointments;
 using ClinicBook.Application.Doctors;
 using ClinicBook.Application.Patients;
 using ClinicBook.Infrastructure;
@@ -18,6 +19,8 @@ builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
 builder.Services.AddScoped<DoctorService>();
 builder.Services.AddScoped<IPatientRepository, PatientRepository>();
 builder.Services.AddScoped<PatientService>();
+builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+builder.Services.AddScoped<SlotService>();
 
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddProblemDetails();
