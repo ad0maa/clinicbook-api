@@ -8,9 +8,14 @@ using ClinicBook.Application.Patients;
 
 namespace ClinicBook.Tests.Integration;
 
-public class BookingFlowTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public class BookingFlowTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsyncLifetime
 {
-    private readonly HttpClient _client = factory.CreateClient();
+    private HttpClient _client = null!;
+
+    // Everything here runs as the admin, who may act on any patient's behalf.
+    public async Task InitializeAsync() => _client = await factory.CreateAdminClientAsync();
+
+    public Task DisposeAsync() => Task.CompletedTask;
 
     // Match the API's serialization: camelCase properties and string enums
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)

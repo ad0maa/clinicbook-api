@@ -40,8 +40,10 @@ public class AppointmentServiceTests
 
     public AppointmentServiceTests()
     {
+        // Runs as admin: these tests exercise business rules, not authorization (see OwnershipTests)
         _service = new AppointmentService(
-            _doctors, _patients, _appointments, new ImmediateUnitOfWork(), new FixedClock(Now));
+            _doctors, _patients, _appointments, new ImmediateUnitOfWork(), new FixedClock(Now),
+            new OwnershipTests.FakeCurrentUser { IsAdmin = true });
         _doctors.GetByIdAsync(_doctor.Id, Arg.Any<CancellationToken>()).Returns(_doctor);
         _patients.GetByIdAsync(_patient.Id, Arg.Any<CancellationToken>()).Returns(_patient);
         _appointments.GetByDoctorAndDateAsync(Arg.Any<Guid>(), Arg.Any<DateOnly>(), Arg.Any<CancellationToken>())

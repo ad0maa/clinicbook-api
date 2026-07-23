@@ -3,13 +3,16 @@ using ClinicBook.Domain;
 
 namespace ClinicBook.Application.Patients;
 
-public class PatientService(IPatientRepository repository)
+public class PatientService(IPatientRepository repository, ICurrentUser currentUser)
 {
     public async Task<List<PatientResponse>> GetAllAsync(CancellationToken ct = default) =>
         (await repository.GetAllAsync(ct)).Select(ToResponse).ToList();
 
-    public async Task<PatientResponse> GetByIdAsync(Guid id, CancellationToken ct = default) =>
-        ToResponse(await GetPatientOrThrowAsync(id, ct));
+    public async Task<PatientResponse> GetByIdAsync(Guid id, CancellationToken ct = default)
+    {
+        EnsureCanAccess(id);
+        return ToResponse(await GetPatientOrThrowAsync(id, ct));
+    }
 
     public async Task<PatientResponse> CreateAsync(CreatePatientRequest request, CancellationToken ct = default)
     {
@@ -27,6 +30,7 @@ public class PatientService(IPatientRepository repository)
 
     public async Task<PatientResponse> UpdateAsync(Guid id, CreatePatientRequest request, CancellationToken ct = default)
     {
+        EnsureCanAccess(id);
         var patient = await GetPatientOrThrowAsync(id, ct);
         await EnsureEmailIsFreeAsync(request.Email, existingId: id, ct);
         patient.Name = request.Name;
@@ -38,6 +42,12 @@ public class PatientService(IPatientRepository repository)
 
     public async Task DeleteAsync(Guid id, CancellationToken ct = default) =>
         await repository.DeleteAsync(await GetPatientOrThrowAsync(id, ct), ct);
+
+    private void EnsureCanAccess(Guid patientId)
+    {
+        if (!currentUser.IsAdmin && currentUser.PatientId != patientId)
+            throw new ForbiddenException("You can only access your own patient record.");
+    }
 
     private async Task<Patient> GetPatientOrThrowAsync(Guid id, CancellationToken ct) =>
         await repository.GetByIdAsync(id, ct)
