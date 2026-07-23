@@ -13,6 +13,8 @@ public class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) : IExcepti
             NotFoundException => (StatusCodes.Status404NotFound, "Resource not found"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
             RuleViolationException => (StatusCodes.Status422UnprocessableEntity, "Business rule violated"),
+            UnauthorizedException => (StatusCodes.Status401Unauthorized, "Not authenticated"),
+            ForbiddenException => (StatusCodes.Status403Forbidden, "Not permitted"),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred"),
         };
 
