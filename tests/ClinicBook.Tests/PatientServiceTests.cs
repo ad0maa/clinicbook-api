@@ -27,7 +27,7 @@ public class PatientServiceTests
 
         var response = await _service.CreateAsync(ValidRequest());
 
-        await _repo.Received(1).AddAsync(Arg.Is<Patient>(p => p.Email == "alex@example.com"), Arg.Any<CancellationToken>());
+        await _repo.Received(1).AddAsync(Arg.Is<Patient>(p => p!.Email == "alex@example.com"), Arg.Any<CancellationToken>());
         Assert.Equal("Alex Smith", response.Name);
     }
 

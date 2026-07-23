@@ -66,7 +66,7 @@ public class AppointmentServiceTests
         var response = await _service.BookAsync(Request(MondaySlot));
 
         await _appointments.Received(1).AddAsync(
-            Arg.Is<Appointment>(a => a.StartTime == MondaySlot && a.Status == AppointmentStatus.Booked),
+            Arg.Is<Appointment>(a => a!.StartTime == MondaySlot && a.Status == AppointmentStatus.Booked),
             Arg.Any<CancellationToken>());
         Assert.Equal(MondaySlot.AddMinutes(30), response.EndTime);
         Assert.Equal("Booked", response.Status);

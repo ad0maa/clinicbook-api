@@ -30,7 +30,7 @@ public class DoctorServiceTests
         var response = await _service.CreateAsync(ValidRequest());
 
         await _repo.Received(1).AddAsync(
-            Arg.Is<Doctor>(d => d.Name == "Dr Chen" && d.WorkingHours.Count == 1),
+            Arg.Is<Doctor>(d => d!.Name == "Dr Chen" && d.WorkingHours.Count == 1),
             Arg.Any<CancellationToken>());
         Assert.Equal("Dr Chen", response.Name);
         Assert.Single(response.WorkingHours);

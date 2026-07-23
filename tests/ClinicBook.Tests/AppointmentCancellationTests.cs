@@ -43,7 +43,7 @@ public class AppointmentCancellationTests
 
         Assert.Equal("Cancelled", response.Status);
         await _appointments.Received(1).UpdateAsync(
-            Arg.Is<Appointment>(a => a.Status == AppointmentStatus.Cancelled), Arg.Any<CancellationToken>());
+            Arg.Is<Appointment>(a => a!.Status == AppointmentStatus.Cancelled), Arg.Any<CancellationToken>());
     }
 
     [Fact]
